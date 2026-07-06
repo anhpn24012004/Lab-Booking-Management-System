@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+option csharp_namespace = "RoomBooking.NotificationGrpc";
+
+package notification;
+
+service NotificationGrpcService {
+  rpc SendNotification (NotificationRequest) returns (NotificationReply);
+}
+
+message NotificationRequest {
+  string userId = 1;
+  string message = 2;
+}
+
+message NotificationReply {
+  bool success = 1;
+  string responseMessage = 2;
+}
