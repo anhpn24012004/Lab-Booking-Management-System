@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using RoomBooking.API.Application.Common;
 using RoomBooking.API.Application.DTOs.BookingRequests;
@@ -12,11 +13,16 @@ public class BookingRequestService : IBookingRequestService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly INotificationGrpcClient _notificationGrpcClient;
+    private readonly UserManager<ApplicationUser> _userManager;
 
-    public BookingRequestService(IUnitOfWork unitOfWork, INotificationGrpcClient notificationGrpcClient)
+    public BookingRequestService(
+        IUnitOfWork unitOfWork,
+        INotificationGrpcClient notificationGrpcClient,
+        UserManager<ApplicationUser> userManager)
     {
         _unitOfWork = unitOfWork;
         _notificationGrpcClient = notificationGrpcClient;
+        _userManager = userManager;
     }
 
     public async Task<Result<BookingRequestResponseDto>> CreateAsync(CreateBookingRequestDto request, string userId)
@@ -40,12 +46,16 @@ public class BookingRequestService : IBookingRequestService
         };
 
         await _unitOfWork.BookingRequests.AddAsync(booking);
+        await _unitOfWork.SaveChangesAsync();
+
         await _unitOfWork.Notifications.AddAsync(new Notification
         {
             UserId = userId,
-            Message = "Your booking request has been created and is pending approval.",
+            Message = $"Booking #{booking.BookingRequestId} has been created and is pending approval.",
+            RelatedBookingRequestId = booking.BookingRequestId,
             CreatedAt = DateTime.UtcNow
         });
+        await AddStaffAdminNotificationsAsync(booking, userId);
 
         await _unitOfWork.SaveChangesAsync();
 
@@ -116,7 +126,7 @@ public class BookingRequestService : IBookingRequestService
         booking.ApprovedAt = DateTime.UtcNow;
         booking.RejectReason = null;
 
-        await AddNotificationAsync(booking.UserId, "Your booking request has been approved.", sendGrpc: true);
+        await AddNotificationAsync(booking.UserId, $"Booking #{booking.BookingRequestId} has been approved.", booking.BookingRequestId, sendGrpc: true);
         await _unitOfWork.SaveChangesAsync();
 
         return Result<BookingRequestResponseDto>.Success(await GetResponseByIdAsync(id), "Booking request approved successfully.");
@@ -140,7 +150,7 @@ public class BookingRequestService : IBookingRequestService
         booking.ApprovedByUserId = approverUserId;
         booking.ApprovedAt = DateTime.UtcNow;
 
-        await AddNotificationAsync(booking.UserId, $"Your booking request has been rejected. Reason: {booking.RejectReason}", sendGrpc: true);
+        await AddNotificationAsync(booking.UserId, $"Booking #{booking.BookingRequestId} has been rejected. Reason: {booking.RejectReason}", booking.BookingRequestId, sendGrpc: true);
         await _unitOfWork.SaveChangesAsync();
 
         return Result<BookingRequestResponseDto>.Success(await GetResponseByIdAsync(id), "Booking request rejected successfully.");
@@ -171,7 +181,7 @@ public class BookingRequestService : IBookingRequestService
 
         booking.Status = BookingStatus.Cancelled;
 
-        await AddNotificationAsync(booking.UserId, "Your booking request has been cancelled.", sendGrpc: true);
+        await AddNotificationAsync(booking.UserId, $"Booking #{booking.BookingRequestId} has been cancelled.", booking.BookingRequestId, sendGrpc: true);
         await _unitOfWork.SaveChangesAsync();
 
         return Result<BookingRequestResponseDto>.Success(await GetResponseByIdAsync(id), "Booking request cancelled successfully.");
@@ -194,7 +204,7 @@ public class BookingRequestService : IBookingRequestService
         booking.ApprovedByUserId = approverUserId;
         booking.ApprovedAt = DateTime.UtcNow;
 
-        await AddNotificationAsync(booking.UserId, "Your booking request has been completed.", sendGrpc: true);
+        await AddNotificationAsync(booking.UserId, $"Booking #{booking.BookingRequestId} has been completed.", booking.BookingRequestId, sendGrpc: true);
         await _unitOfWork.SaveChangesAsync();
 
         return Result<BookingRequestResponseDto>.Success(await GetResponseByIdAsync(id), "Booking request completed successfully.");
@@ -288,18 +298,39 @@ public class BookingRequestService : IBookingRequestService
         return ToResponse(booking);
     }
 
-    private async Task AddNotificationAsync(string userId, string message, bool sendGrpc = false)
+    private async Task AddNotificationAsync(string userId, string message, int? relatedBookingRequestId = null, bool sendGrpc = false)
     {
         await _unitOfWork.Notifications.AddAsync(new Notification
         {
             UserId = userId,
             Message = message,
+            RelatedBookingRequestId = relatedBookingRequestId,
             CreatedAt = DateTime.UtcNow
         });
 
         if (sendGrpc)
         {
             await _notificationGrpcClient.SendNotificationAsync(userId, message);
+        }
+    }
+
+    private async Task AddStaffAdminNotificationsAsync(BookingRequest booking, string requesterUserId)
+    {
+        var requester = await _userManager.FindByIdAsync(requesterUserId);
+        var room = await _unitOfWork.Rooms.GetByIdAsync(booking.RoomId);
+        var recipients = new List<ApplicationUser>();
+
+        recipients.AddRange(await _userManager.GetUsersInRoleAsync("Staff"));
+        recipients.AddRange(await _userManager.GetUsersInRoleAsync("Admin"));
+
+        var message =
+            $"Booking #{booking.BookingRequestId} waiting for approval: {requester?.FullName ?? "a user"} booked " +
+            $"{room?.RoomName ?? booking.RoomId.ToString()} at {room?.Location ?? "unknown location"} " +
+            $"from {booking.StartTime:g} to {booking.EndTime:g}.";
+
+        foreach (var recipient in recipients.DistinctBy(x => x.Id))
+        {
+            await AddNotificationAsync(recipient.Id, message, booking.BookingRequestId);
         }
     }
 

@@ -1,0 +1,90 @@
+@model List<RoomBooking.MVC.Models.Notifications.NotificationViewModel>
+@{
+    ViewData["Title"] = "Notifications";
+    var role = Context.Session.GetString("Role");
+    var isStaffOrAdmin = role == "Admin" || role == "Staff";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Notifications</h1>
+        <p class="page-subtitle">
+            @(isStaffOrAdmin
+                ? "Track booking requests that need staff or admin attention."
+                : "Stay updated when your booking workflow changes.")
+        </p>
+    </div>
+</div>
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<div class="surface p-0 overflow-hidden">
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead>
+    <tr>
+        <th>Message</th>
+        <th>Created At</th>
+        <th>Status</th>
+        <th class="text-end">Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>
+                <a class="notification-message-link"
+                   asp-action="Open"
+                   asp-route-id="@item.NotificationId"
+                   asp-route-bookingRequestId="@item.RelatedBookingRequestId">
+                    @item.Message
+                </a>
+                @if (item.RelatedBookingRequestId.HasValue)
+                {
+                    <div class="notification-related">
+                        Booking #@item.RelatedBookingRequestId
+                    </div>
+                }
+            </td>
+            <td>@item.CreatedAt:g</td>
+            <td>
+                @if (item.IsRead)
+                {
+                    <span class="badge status-badge status-completed">Read</span>
+                }
+                else
+                {
+                    <span class="badge status-badge">Unread</span>
+                }
+            </td>
+            <td class="text-end">
+                <a class="btn btn-sm btn-outline-primary"
+                   asp-action="Open"
+                   asp-route-id="@item.NotificationId"
+                   asp-route-bookingRequestId="@item.RelatedBookingRequestId">
+                    @(isStaffOrAdmin ? "Open booking" : "Open")
+                </a>
+                @if (!item.IsRead)
+                {
+                    <form asp-action="MarkAsRead" asp-route-id="@item.NotificationId" method="post" class="d-inline">
+                        <button class="btn btn-sm btn-outline-primary" type="submit">Mark as read</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        @(isStaffOrAdmin
+            ? "No staff/admin notifications yet. New booking requests will appear here."
+            : "No notifications yet.")
+    </div>
+}
+</div>

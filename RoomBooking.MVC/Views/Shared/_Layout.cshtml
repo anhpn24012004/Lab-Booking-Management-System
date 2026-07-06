@@ -1,0 +1,225 @@
+@inject RoomBooking.MVC.Services.NotificationApiService NotificationApiService
+@{
+    var token = Context.Session.GetString("Token");
+    var fullName = Context.Session.GetString("FullName");
+    var email = Context.Session.GetString("Email");
+    var role = Context.Session.GetString("Role");
+    var isLoggedIn = !string.IsNullOrWhiteSpace(token);
+    var isStaffOrAdmin = role == "Admin" || role == "Staff";
+    var unreadNotificationCount = 0;
+
+    if (isLoggedIn)
+    {
+        var notificationResult = await NotificationApiService.GetMyAsync();
+        if (notificationResult.IsSuccess && notificationResult.Data != null)
+        {
+            unreadNotificationCount = notificationResult.Data.Count(x => !x.IsRead);
+        }
+    }
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - RoomBooking</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/RoomBooking.MVC.styles.css" asp-append-version="true" />
+</head>
+<body class="@(isLoggedIn && isStaffOrAdmin ? "admin-body" : "client-body")">
+
+@if (isLoggedIn && isStaffOrAdmin)
+{
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+            <a class="admin-brand" asp-controller="BookingRequests" asp-action="Index">
+                <span>
+                    <strong>RoomBooking</strong>
+                    <small>@role workspace</small>
+                </span>
+            </a>
+
+            <nav class="admin-menu">
+                <a class="admin-menu-link" asp-controller="BookingRequests" asp-action="Index">
+                    <span class="menu-icon">B</span>
+                    <span>Booking Management</span>
+                </a>
+                <a class="admin-menu-link" asp-controller="Rooms" asp-action="Index">
+                    <span class="menu-icon">R</span>
+                    <span>Rooms</span>
+                </a>
+                <a class="admin-menu-link" asp-controller="BookingRequests" asp-action="MyBookings">
+                    <span class="menu-icon">M</span>
+                    <span>My Bookings</span>
+                </a>
+                <a class="admin-menu-link" asp-controller="Profile" asp-action="Index">
+                    <span class="menu-icon">P</span>
+                    <span>Profile</span>
+                </a>
+            </nav>
+
+            <form asp-controller="Auth" asp-action="Logout" method="post" class="admin-logout">
+                <button type="submit" class="btn btn-outline-secondary w-100">Logout</button>
+            </form>
+        </aside>
+
+        <section class="admin-main">
+            <div class="admin-topbar">
+                <div>
+                    <div class="admin-topbar-label">@role workspace</div>
+                    <div class="admin-topbar-title">RoomBooking Management</div>
+                </div>
+                <div class="admin-topbar-actions">
+                    <a class="notification-bell" asp-controller="Notifications" asp-action="Index" aria-label="Notifications">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M18 16v-5a6 6 0 0 0-12 0v5l-2 2h16l-2-2Z"></path>
+                            <path d="M9.5 20a2.5 2.5 0 0 0 5 0"></path>
+                        </svg>
+                        @if (unreadNotificationCount > 0)
+                        {
+                            <span class="notification-count">@UnreadText(unreadNotificationCount)</span>
+                        }
+                    </a>
+                    <span class="user-chip admin-user-chip">
+                        <span class="admin-user-info">
+                            <span>@fullName</span>
+                            <small>@email</small>
+                        </span>
+                        <span class="role-pill">@role</span>
+                    </span>
+                </div>
+            </div>
+
+            <main role="main" class="admin-content">
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger surface-compact">@TempData["Error"]</div>
+                }
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success surface-compact">@TempData["Success"]</div>
+                }
+                @RenderBody()
+            </main>
+
+            <footer class="admin-footer">
+                <span>RoomBooking Admin Workspace</span>
+                <span>Room operations, approvals, and notifications</span>
+            </footer>
+        </section>
+    </div>
+}
+else
+{
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light app-navbar fixed-top">
+            <div class="container-fluid px-3 px-lg-4">
+                <a class="navbar-brand d-flex align-items-center" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark">R</span>
+                    <span>RoomBooking</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Home</a></li>
+                        @if (isLoggedIn)
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Rooms" asp-action="Index">Rooms</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="BookingRequests" asp-action="MyBookings">My Bookings</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Profile" asp-action="Index">Profile</a></li>
+                        }
+                    </ul>
+                    <ul class="navbar-nav align-items-lg-center gap-2">
+                        @if (isLoggedIn)
+                        {
+                            <li class="nav-item">
+                                <a class="notification-bell" asp-controller="Notifications" asp-action="Index" aria-label="Notifications">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M18 16v-5a6 6 0 0 0-12 0v5l-2 2h16l-2-2Z"></path>
+                                        <path d="M9.5 20a2.5 2.5 0 0 0 5 0"></path>
+                                    </svg>
+                                    @if (unreadNotificationCount > 0)
+                                    {
+                                        <span class="notification-count">@UnreadText(unreadNotificationCount)</span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <span class="user-chip">
+                                    <span>@fullName</span>
+                                    <span class="role-pill">@role</span>
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-controller="Auth" asp-action="Logout" method="post">
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm">Logout</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Auth" asp-action="Login">Login</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Auth" asp-action="Register">Register</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container-fluid px-3 px-lg-4 page-shell">
+        <main role="main" class="pb-3">
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger surface-compact">@TempData["Error"]</div>
+            }
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success surface-compact">@TempData["Success"]</div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="app-footer">
+        <div class="container-fluid px-3 px-lg-4 footer-grid">
+            <div>
+                <strong>RoomBooking</strong>
+                <span>&copy; 2026 RoomBooking. Room scheduling and booking management workspace.</span>
+            </div>
+        </div>
+    </footer>
+}
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+
+@functions {
+    private static string Initials(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return "U";
+        }
+
+        var parts = value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 1)
+        {
+            return parts[0][0].ToString().ToUpperInvariant();
+        }
+
+        return string.Concat(parts[0][0], parts[^1][0]).ToUpperInvariant();
+    }
+
+    private static string UnreadText(int count)
+    {
+        return count > 99 ? "99+" : count.ToString();
+    }
+}

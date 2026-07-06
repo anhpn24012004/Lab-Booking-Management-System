@@ -1,0 +1,44 @@
+@model RoomBooking.MVC.Models.Auth.RegisterRequestViewModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="auth-wrap">
+    <div class="auth-panel col-md-5 col-lg-4 mx-auto">
+        <div class="auth-kicker">Create account</div>
+        <h1 class="page-title mb-2">Join RoomBooking</h1>
+        <p class="page-subtitle mb-4">Register a user account and start sending booking requests.</p>
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+        <form asp-action="Register" method="post">
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ConfirmPassword" class="form-label">Confirm Password</label>
+                <input asp-for="ConfirmPassword" class="form-control" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+            <button class="btn btn-primary" type="submit">Register</button>
+            <a class="btn btn-link" asp-action="Login">Back to login</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

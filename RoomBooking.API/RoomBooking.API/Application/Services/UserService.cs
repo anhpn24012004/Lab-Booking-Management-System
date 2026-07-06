@@ -39,6 +39,52 @@ public class UserService : IUserService
         return Result<UserResponseDto>.Success(await ToResponseAsync(user));
     }
 
+    public async Task<Result<UserResponseDto>> GetProfileAsync(string userId)
+    {
+        return await GetByIdAsync(userId);
+    }
+
+    public async Task<Result<UserResponseDto>> UpdateProfileAsync(string userId, UpdateProfileDto request)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null)
+        {
+            return Result<UserResponseDto>.Failure("User not found.", StatusCodes.Status404NotFound);
+        }
+
+        user.FullName = request.FullName.Trim();
+        user.DateOfBirth = request.DateOfBirth;
+        user.PhoneNumber = string.IsNullOrWhiteSpace(request.PhoneNumber) ? null : request.PhoneNumber.Trim();
+        user.Address = string.IsNullOrWhiteSpace(request.Address) ? null : request.Address.Trim();
+
+        var result = await _userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+        {
+            var message = string.Join(" ", result.Errors.Select(x => x.Description));
+            return Result<UserResponseDto>.Failure(message, StatusCodes.Status400BadRequest);
+        }
+
+        return Result<UserResponseDto>.Success(await ToResponseAsync(user), "Profile updated successfully.");
+    }
+
+    public async Task<Result> ChangePasswordAsync(string userId, ChangePasswordDto request)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null)
+        {
+            return Result.Failure("User not found.", StatusCodes.Status404NotFound);
+        }
+
+        var result = await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
+        if (!result.Succeeded)
+        {
+            var message = string.Join(" ", result.Errors.Select(x => x.Description));
+            return Result.Failure(message, StatusCodes.Status400BadRequest);
+        }
+
+        return Result.Success("Password changed successfully.");
+    }
+
     public async Task<Result<UserResponseDto>> ActivateAsync(string id)
     {
         return await SetActiveStatusAsync(id, true);
@@ -79,6 +125,9 @@ public class UserService : IUserService
             UserId = user.Id,
             Email = user.Email ?? string.Empty,
             FullName = user.FullName,
+            DateOfBirth = user.DateOfBirth,
+            PhoneNumber = user.PhoneNumber ?? string.Empty,
+            Address = user.Address ?? string.Empty,
             IsActive = user.IsActive,
             Roles = roles.ToList()
         };

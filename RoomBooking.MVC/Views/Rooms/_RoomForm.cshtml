@@ -1,0 +1,40 @@
+@model RoomBooking.MVC.Models.Rooms.RoomViewModel
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<form method="post">
+    <input type="hidden" asp-for="RoomId" />
+    <div class="mb-3">
+        <label asp-for="RoomName" class="form-label"></label>
+        <input asp-for="RoomName" class="form-control" />
+        <span asp-validation-for="RoomName" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Location" class="form-label"></label>
+        <input asp-for="Location" class="form-control" />
+        <span asp-validation-for="Location" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Capacity" class="form-label"></label>
+        <input asp-for="Capacity" class="form-control" />
+        <span asp-validation-for="Capacity" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Status" class="form-label"></label>
+        <select asp-for="Status" class="form-select">
+            <option value="0">Available</option>
+            <option value="1">Maintenance</option>
+            <option value="2">Inactive</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="RoomTypeId" class="form-label"></label>
+        <input asp-for="RoomTypeId" class="form-control" />
+        <span asp-validation-for="RoomTypeId" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary" type="submit">Save</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+</form>

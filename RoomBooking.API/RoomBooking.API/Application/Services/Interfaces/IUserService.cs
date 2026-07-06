@@ -9,6 +9,12 @@ public interface IUserService
 
     Task<Result<UserResponseDto>> GetByIdAsync(string id);
 
+    Task<Result<UserResponseDto>> GetProfileAsync(string userId);
+
+    Task<Result<UserResponseDto>> UpdateProfileAsync(string userId, UpdateProfileDto request);
+
+    Task<Result> ChangePasswordAsync(string userId, ChangePasswordDto request);
+
     Task<Result<UserResponseDto>> ActivateAsync(string id);
 
     Task<Result<UserResponseDto>> DeactivateAsync(string id);

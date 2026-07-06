@@ -1,0 +1,54 @@
+@model RoomBooking.MVC.Models.Profile.ProfileViewModel
+@{
+    ViewData["Title"] = "Profile";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Profile</h1>
+        <p class="page-subtitle">Review your account information and security settings.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-action="Edit">Edit Profile</a>
+        <a class="btn btn-primary" asp-action="ChangePassword">Change Password</a>
+    </div>
+</div>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<div class="surface">
+    <dl class="row details-grid mb-0">
+        <dt class="col-sm-3">Full name</dt>
+        <dd class="col-sm-9">@Model.FullName</dd>
+
+        <dt class="col-sm-3">Email</dt>
+        <dd class="col-sm-9">@Model.Email</dd>
+
+        <dt class="col-sm-3">Date of birth</dt>
+        <dd class="col-sm-9">@(Model.DateOfBirth?.ToString("dd/MM/yyyy") ?? "Not updated")</dd>
+
+        <dt class="col-sm-3">Phone number</dt>
+        <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.PhoneNumber) ? "Not updated" : Model.PhoneNumber)</dd>
+
+        <dt class="col-sm-3">Address</dt>
+        <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Address) ? "Not updated" : Model.Address)</dd>
+
+        <dt class="col-sm-3">Role</dt>
+        <dd class="col-sm-9">@string.Join(", ", Model.Roles)</dd>
+
+        <dt class="col-sm-3">Status</dt>
+        <dd class="col-sm-9">
+            @if (Model.IsActive)
+            {
+                <span class="badge status-badge status-approved">Active</span>
+            }
+            else
+            {
+                <span class="badge status-badge status-cancelled">Inactive</span>
+            }
+        </dd>
+    </dl>
+</div>

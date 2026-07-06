@@ -6,6 +6,10 @@ namespace RoomBooking.API.Domain.Entities
     {
         public string FullName { get; set; } = string.Empty;
 
+        public DateTime? DateOfBirth { get; set; }
+
+        public string? Address { get; set; }
+
         public bool IsActive { get; set; } = true;
 
         public ICollection<BookingRequest> BookingRequests { get; set; } = new List<BookingRequest>();

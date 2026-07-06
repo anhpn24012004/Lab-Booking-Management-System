@@ -1,0 +1,35 @@
+@model RoomBooking.MVC.Models.Auth.LoginRequestViewModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="auth-wrap">
+    <div class="auth-panel col-md-5 col-lg-4 mx-auto">
+        <div class="auth-kicker">RoomBooking</div>
+        <h1 class="page-title mb-2">Welcome back</h1>
+        <p class="page-subtitle mb-4">Sign in to book rooms, track requests, and read notifications.</p>
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+        <form asp-action="Login" method="post">
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            <button class="btn btn-primary" type="submit">Login</button>
+            <a class="btn btn-link" asp-action="Register">Register</a>
+        </form>
+        <div class="text-muted small mt-3">Sample: admin@room.com / Admin@123</div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

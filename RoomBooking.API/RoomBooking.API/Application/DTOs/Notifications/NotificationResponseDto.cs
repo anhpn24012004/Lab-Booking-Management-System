@@ -6,6 +6,8 @@ public class NotificationResponseDto
 
     public string Message { get; set; } = string.Empty;
 
+    public int? RelatedBookingRequestId { get; set; }
+
     public bool IsRead { get; set; }
 
     public DateTime CreatedAt { get; set; }

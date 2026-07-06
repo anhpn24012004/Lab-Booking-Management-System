@@ -1,0 +1,70 @@
+@model RoomBooking.MVC.Models.BookingRequests.BookingRequestViewModel
+@{
+    ViewData["Title"] = "Booking Details";
+    var role = Context.Session.GetString("Role");
+    var isStaffOrAdmin = role == "Admin" || role == "Staff";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Booking Details</h1>
+        <p class="page-subtitle">Full request timeline and approval information.</p>
+    </div>
+</div>
+
+<dl class="row details-grid surface">
+    <dt class="col-sm-3">Room</dt>
+    <dd class="col-sm-9">@Model.RoomName</dd>
+    <dt class="col-sm-3">User</dt>
+    <dd class="col-sm-9">@Model.UserFullName</dd>
+    <dt class="col-sm-3">Time</dt>
+    <dd class="col-sm-9">@Model.StartTime:g - @Model.EndTime:g</dd>
+    <dt class="col-sm-3">Participants</dt>
+    <dd class="col-sm-9">@Model.ParticipantCount</dd>
+    <dt class="col-sm-3">Purpose</dt>
+    <dd class="col-sm-9">@Model.Purpose</dd>
+    <dt class="col-sm-3">Status</dt>
+    <dd class="col-sm-9"><span class="badge status-badge @StatusClass(Model.Status)">@Model.StatusName</span></dd>
+    <dt class="col-sm-3">Reject reason</dt>
+    <dd class="col-sm-9">@Model.RejectReason</dd>
+    <dt class="col-sm-3">Approved by</dt>
+    <dd class="col-sm-9">@Model.ApprovedByFullName</dd>
+</dl>
+
+<div class="details-actions mt-3">
+    @if (isStaffOrAdmin)
+    {
+        @if (Model.Status == 0)
+        {
+            <form asp-action="Approve" asp-route-id="@Model.BookingRequestId" method="post" class="d-inline">
+                <button class="btn btn-outline-success" type="submit">Approve</button>
+            </form>
+            <form asp-action="Reject" asp-route-id="@Model.BookingRequestId" method="post" class="d-inline">
+                <input type="hidden" name="reason" value="Rejected by staff." />
+                <button class="btn btn-outline-danger" type="submit">Reject</button>
+            </form>
+        }
+        @if (Model.Status == 1)
+        {
+            <form asp-action="Complete" asp-route-id="@Model.BookingRequestId" method="post" class="d-inline">
+                <button class="btn btn-outline-primary" type="submit">Complete</button>
+            </form>
+        }
+        <a class="btn btn-outline-secondary" asp-action="Index">Back to management</a>
+    }
+    else
+    {
+        <a class="btn btn-outline-secondary" asp-action="MyBookings">Back</a>
+    }
+</div>
+
+@functions {
+    private static string StatusClass(int status) => status switch
+    {
+        1 => "status-approved",
+        2 => "status-rejected",
+        3 => "status-cancelled",
+        4 => "status-completed",
+        _ => string.Empty
+    };
+}

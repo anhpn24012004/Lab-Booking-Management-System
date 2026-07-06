@@ -64,8 +64,9 @@ public static class DbSeeder
     {
         var user = await userManager.FindByEmailAsync("user@room.com");
         var staff = await userManager.FindByEmailAsync("staff@room.com");
+        var admin = await userManager.FindByEmailAsync("admin@room.com");
 
-        if (user == null || staff == null)
+        if (user == null || staff == null || admin == null)
         {
             return;
         }
@@ -188,21 +189,38 @@ public static class DbSeeder
             new Notification
             {
                 UserId = user.Id,
-                Message = "Sample notification: pending booking created.",
+                Message = "Booking #1 has been created and is pending approval.",
+                RelatedBookingRequestId = 1,
                 CreatedAt = new DateTime(2026, 7, 6, 8, 5, 0)
             },
             new Notification
             {
                 UserId = user.Id,
-                Message = "Sample notification: booking approved.",
+                Message = "Booking #3 has been approved.",
+                RelatedBookingRequestId = 3,
                 IsRead = true,
                 CreatedAt = new DateTime(2026, 7, 6, 9, 5, 0)
             },
             new Notification
             {
                 UserId = user.Id,
-                Message = "Sample notification: booking rejected.",
+                Message = "Booking #5 has been rejected.",
+                RelatedBookingRequestId = 5,
                 CreatedAt = new DateTime(2026, 7, 6, 10, 5, 0)
+            },
+            new Notification
+            {
+                UserId = staff.Id,
+                Message = "Booking #1 waiting for approval: Normal User booked A101 at Building A - Floor 1 from 7/12/2026 8:00 AM to 7/12/2026 9:30 AM.",
+                RelatedBookingRequestId = 1,
+                CreatedAt = new DateTime(2026, 7, 6, 10, 15, 0)
+            },
+            new Notification
+            {
+                UserId = admin.Id,
+                Message = "Booking #2 waiting for approval: Normal User booked M301 at Building C - Floor 3 from 7/13/2026 9:00 AM to 7/13/2026 11:00 AM.",
+                RelatedBookingRequestId = 2,
+                CreatedAt = new DateTime(2026, 7, 6, 10, 20, 0)
             }
         };
 

@@ -1,0 +1,82 @@
+@{
+    ViewData["Title"] = "Home";
+    var token = Context.Session.GetString("Token");
+    var fullName = Context.Session.GetString("FullName");
+    var role = Context.Session.GetString("Role");
+    var isLoggedIn = !string.IsNullOrWhiteSpace(token);
+    var isStaffOrAdmin = role == "Admin" || role == "Staff";
+}
+
+<section class="home-hero">
+    <div class="home-copy">
+        <div class="auth-kicker">RoomBooking</div>
+        <h1 class="home-title">Find the right room for every schedule.</h1>
+        <p class="home-subtitle">
+            Browse available rooms, check capacity and location, send booking requests, and follow approval updates from one simple workspace.
+        </p>
+        <div class="home-actions">
+            @if (isLoggedIn)
+            {
+                @if (isStaffOrAdmin)
+                {
+                    <a class="btn btn-primary btn-lg" asp-controller="BookingRequests" asp-action="Index">Open Dashboard</a>
+                    <a class="btn btn-outline-primary btn-lg" asp-controller="Rooms" asp-action="Index">Manage Rooms</a>
+                }
+                else
+                {
+                    <a class="btn btn-primary btn-lg" asp-controller="Rooms" asp-action="Index">Browse Rooms</a>
+                    <a class="btn btn-outline-primary btn-lg" asp-controller="BookingRequests" asp-action="MyBookings">My Bookings</a>
+                }
+            }
+            else
+            {
+                <a class="btn btn-primary btn-lg" asp-controller="Auth" asp-action="Login">Login</a>
+                <a class="btn btn-outline-primary btn-lg" asp-controller="Auth" asp-action="Register">Create Account</a>
+            }
+        </div>
+    </div>
+
+    <div class="home-panel">
+        <div class="home-panel-top">
+            <span class="brand-mark">R</span>
+            <div>
+                <strong>Today workspace</strong>
+                <small>@(isLoggedIn ? $"Signed in as {fullName}" : "Guest preview")</small>
+            </div>
+        </div>
+        <div class="home-metrics">
+            <div>
+                <span>Room list</span>
+                <strong>Choose</strong>
+            </div>
+            <div>
+                <span>Booking time</span>
+                <strong>Plan</strong>
+            </div>
+            <div>
+                <span>Approval status</span>
+                <strong>Follow</strong>
+            </div>
+        </div>
+        <div class="home-timeline">
+            <div><span></span>Pick a room by capacity, type, and location</div>
+            <div><span></span>Submit your purpose and booking time</div>
+            <div><span></span>Track approval, cancellation, and completion updates</div>
+        </div>
+    </div>
+</section>
+
+<section class="home-grid">
+    <div class="home-card">
+        <h3>For Users</h3>
+        <p>Find available rooms, create bookings, view your schedule, and cancel eligible requests before start time.</p>
+    </div>
+    <div class="home-card">
+        <h3>For Staff</h3>
+        <p>Review room bookings, approve or reject requests, complete finished bookings, and keep the room calendar moving.</p>
+    </div>
+    <div class="home-card">
+        <h3>For Admins</h3>
+        <p>Manage room information, control booking operations, and handle protected actions for the whole workspace.</p>
+    </div>
+</section>

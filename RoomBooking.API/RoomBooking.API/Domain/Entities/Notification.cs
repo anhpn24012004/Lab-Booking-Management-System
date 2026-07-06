@@ -13,6 +13,8 @@ namespace RoomBooking.API.Domain.Entities
         [MaxLength(255)]
         public string Message { get; set; } = string.Empty;
 
+        public int? RelatedBookingRequestId { get; set; }
+
         public bool IsRead { get; set; } = false;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

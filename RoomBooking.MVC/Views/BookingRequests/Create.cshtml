@@ -1,0 +1,76 @@
+@model RoomBooking.MVC.Models.BookingRequests.CreateBookingRequestViewModel
+@{
+    ViewData["Title"] = "Create Booking";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Create Booking Request</h1>
+        <p class="page-subtitle">Choose a time, room, and purpose. Staff will review the request.</p>
+    </div>
+</div>
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<div class="surface">
+<form asp-action="Create" method="post">
+    <div class="mb-3">
+        <label asp-for="RoomId" class="form-label">Room</label>
+        <select asp-for="RoomId" class="form-select">
+            <option value="">Select a room</option>
+            @foreach (var room in Model.Rooms)
+            {
+                <option value="@room.RoomId">
+                    @room.RoomName - @room.Location - Capacity @room.Capacity
+                </option>
+            }
+        </select>
+        <span asp-validation-for="RoomId" class="text-danger"></span>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.RoomName))
+    {
+        <div class="booking-room-summary">
+            <div>
+                <span>Selected room</span>
+                <strong>@Model.RoomName</strong>
+            </div>
+            <div>
+                <span>Location</span>
+                <strong>@Model.RoomLocation</strong>
+            </div>
+            <div>
+                <span>Capacity</span>
+                <strong>@Model.RoomCapacity</strong>
+            </div>
+        </div>
+    }
+    <div class="mb-3">
+        <label asp-for="StartTime" class="form-label">Start time</label>
+        <input asp-for="StartTime" class="form-control" type="datetime-local" value="@Model.StartTime.ToString("yyyy-MM-ddTHH:mm")" />
+        <span asp-validation-for="StartTime" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="EndTime" class="form-label">End time</label>
+        <input asp-for="EndTime" class="form-control" type="datetime-local" value="@Model.EndTime.ToString("yyyy-MM-ddTHH:mm")" />
+        <span asp-validation-for="EndTime" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ParticipantCount" class="form-label">Participant count</label>
+        <input asp-for="ParticipantCount" class="form-control" />
+        <span asp-validation-for="ParticipantCount" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Purpose" class="form-label"></label>
+        <input asp-for="Purpose" class="form-control" />
+        <span asp-validation-for="Purpose" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary" type="submit">Submit</button>
+    <a class="btn btn-outline-secondary" asp-action="MyBookings">Cancel</a>
+</form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

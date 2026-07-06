@@ -1,0 +1,78 @@
+@model List<RoomBooking.MVC.Models.BookingRequests.BookingRequestViewModel>
+@{
+    ViewData["Title"] = "Booking Management";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Booking Management</h1>
+        <p class="page-subtitle">Approve, reject, or complete booking requests from users.</p>
+    </div>
+</div>
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<div class="surface p-0 overflow-hidden">
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead>
+    <tr>
+        <th>User</th>
+        <th>Room</th>
+        <th>Time</th>
+        <th>Purpose</th>
+        <th>Status</th>
+        <th class="text-end">Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.UserFullName</td>
+            <td>@item.RoomName</td>
+            <td>@item.StartTime:g - @item.EndTime:g</td>
+            <td>@item.Purpose</td>
+            <td><span class="badge status-badge @StatusClass(item.Status)">@item.StatusName</span></td>
+            <td class="text-end">
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@item.BookingRequestId">Details</a>
+                @if (item.Status == 0)
+                {
+                    <form asp-action="Approve" asp-route-id="@item.BookingRequestId" method="post" class="d-inline">
+                        <button class="btn btn-sm btn-outline-success" type="submit">Approve</button>
+                    </form>
+                    <form asp-action="Reject" asp-route-id="@item.BookingRequestId" method="post" class="d-inline">
+                        <input type="hidden" name="reason" value="Rejected by staff/admin" />
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Reject</button>
+                    </form>
+                }
+                @if (item.Status == 1)
+                {
+                    <form asp-action="Complete" asp-route-id="@item.BookingRequestId" method="post" class="d-inline">
+                        <button class="btn btn-sm btn-outline-primary" type="submit">Complete</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+@if (!Model.Any())
+{
+    <div class="empty-state">No booking requests yet.</div>
+}
+</div>
+
+@functions {
+    private static string StatusClass(int status) => status switch
+    {
+        1 => "status-approved",
+        2 => "status-rejected",
+        3 => "status-cancelled",
+        4 => "status-completed",
+        _ => string.Empty
+    };
+}

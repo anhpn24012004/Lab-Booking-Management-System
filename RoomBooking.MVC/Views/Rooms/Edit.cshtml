@@ -1,0 +1,14 @@
+@model RoomBooking.MVC.Models.Rooms.RoomViewModel
+@{
+    ViewData["Title"] = "Edit Room";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Edit Room</h1>
+        <p class="page-subtitle">Update room information, capacity, status, or type.</p>
+    </div>
+</div>
+<div class="surface">
+    <partial name="_RoomForm" model="Model" />
+</div>

@@ -1,0 +1,102 @@
+@model RoomBooking.MVC.Models.Rooms.RoomSearchViewModel
+@{
+    ViewData["Title"] = "Rooms";
+    var role = Context.Session.GetString("Role");
+    var canManage = role == "Admin" || role == "Staff";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Rooms</h1>
+        <p class="page-subtitle">Find available spaces, check capacity, and start a booking request.</p>
+    </div>
+    @if (canManage)
+    {
+        <a class="btn btn-primary" asp-action="Create">Create Room</a>
+    }
+</div>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<form method="get" class="row g-2 mb-3 surface surface-compact">
+    <div class="col-md-4">
+        <input name="search" value="@Model.Search" class="form-control" placeholder="Search room or location" />
+    </div>
+    <div class="col-md-2">
+        <select name="status" class="form-select">
+            <option value="">All statuses</option>
+            <option value="0" selected="@(Model.Status == 0)">Available</option>
+            <option value="1" selected="@(Model.Status == 1)">Maintenance</option>
+            <option value="2" selected="@(Model.Status == 2)">Inactive</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <input name="typeId" value="@Model.TypeId" class="form-control" placeholder="Room type id" />
+    </div>
+    <div class="col-md-2">
+        <button class="btn btn-outline-primary w-100" type="submit">Filter</button>
+    </div>
+    <div class="col-md-2">
+        <a class="btn btn-outline-secondary w-100" asp-action="Index">Reset</a>
+    </div>
+</form>
+
+<div class="surface p-0 overflow-hidden">
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Location</th>
+        <th>Capacity</th>
+        <th>Status</th>
+        <th>Type</th>
+        <th class="text-end">Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var room in Model.Rooms)
+    {
+        <tr>
+            <td>@room.RoomName</td>
+            <td>@room.Location</td>
+            <td>@room.Capacity</td>
+            <td><span class="badge status-badge">@StatusName(room.Status)</span></td>
+            <td>@room.RoomTypeName (@room.RoomTypeId)</td>
+            <td class="text-end">
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@room.RoomId">Details</a>
+                <a class="btn btn-sm btn-outline-success" asp-controller="BookingRequests" asp-action="Create" asp-route-roomId="@room.RoomId">Book</a>
+                @if (canManage)
+                {
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@room.RoomId">Edit</a>
+                }
+                @if (role == "Admin")
+                {
+                    <form asp-action="Delete" asp-route-id="@room.RoomId" method="post" class="d-inline">
+                        <button class="btn btn-sm btn-outline-danger" type="submit" onclick="return confirm('Delete this room?')">Delete</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+@if (!Model.Rooms.Any())
+{
+    <div class="empty-state">No rooms match your filters.</div>
+}
+</div>
+
+@functions {
+    private static string StatusName(int status) => status switch
+    {
+        0 => "Available",
+        1 => "Maintenance",
+        2 => "Inactive",
+        _ => status.ToString()
+    };
+}

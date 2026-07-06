@@ -1,0 +1,14 @@
+@model RoomBooking.MVC.Models.Rooms.RoomViewModel
+@{
+    ViewData["Title"] = "Create Room";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Create Room</h1>
+        <p class="page-subtitle">Add a new room that staff and users can book.</p>
+    </div>
+</div>
+<div class="surface">
+    <partial name="_RoomForm" model="Model" />
+</div>

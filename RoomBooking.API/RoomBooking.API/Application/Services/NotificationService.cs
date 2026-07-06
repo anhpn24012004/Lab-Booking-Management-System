@@ -55,6 +55,7 @@ public class NotificationService : INotificationService
         {
             NotificationId = notification.NotificationId,
             Message = notification.Message,
+            RelatedBookingRequestId = notification.RelatedBookingRequestId,
             IsRead = notification.IsRead,
             CreatedAt = notification.CreatedAt
         };
